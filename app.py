@@ -128,6 +128,17 @@ def get_activities():
     return jsonify(row.tasks if row else [])
 
 
+@app.get("/api/activities/summary")
+@login_required
+def activities_summary():
+    row = db.session.get(ActivitiesState, 1)
+    tasks = row.tasks if row and isinstance(row.tasks, list) else []
+    return jsonify({
+        "total": len(tasks),
+        "a_ressarcir": sum(1 for task in tasks if isinstance(task, dict) and task.get("situacao") == "a_ressarcir"),
+    })
+
+
 @app.put("/api/activities")
 @login_required
 def put_activities():
