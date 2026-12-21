@@ -38,6 +38,13 @@ class AppState(db.Model):
     state = db.Column(JSONB().with_variant(db.JSON, "sqlite"), nullable=False)
     updated_at = db.Column(db.DateTime(timezone=True), server_default=db.func.now(), onupdate=db.func.now())
 
+
+class ActivitiesState(db.Model):
+    __tablename__ = "geoagreste_activities_state"
+    id = db.Column(db.Integer, primary_key=True)
+    tasks = db.Column(JSONB().with_variant(db.JSON, "sqlite"), nullable=False, default=list)
+    updated_at = db.Column(db.DateTime(timezone=True), server_default=db.func.now(), onupdate=db.func.now())
+
 def login_required(fn):
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -113,6 +120,29 @@ def api_session():
 def get_state():
     row = db.session.get(AppState, 1)
     return jsonify(row.state if row else load_seed())
+
+@app.get("/api/activities")
+@login_required
+def get_activities():
+    row = db.session.get(ActivitiesState, 1)
+    return jsonify(row.tasks if row else [])
+
+
+@app.put("/api/activities")
+@login_required
+def put_activities():
+    tasks = request.get_json(silent=True)
+    if not isinstance(tasks, list):
+        return jsonify({"error": "O corpo deve ser uma lista de tarefas."}), 400
+    row = db.session.get(ActivitiesState, 1)
+    if row is None:
+        row = ActivitiesState(id=1, tasks=tasks)
+        db.session.add(row)
+    else:
+        row.tasks = tasks
+    db.session.commit()
+    return jsonify({"saved": True, "count": len(tasks)})
+
 
 @app.put("/api/state")
 @login_required
