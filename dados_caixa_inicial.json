@@ -1,0 +1,914 @@
+{
+  "financeiro": [
+    {
+      "id": 100000,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE \nDEZEMBRO 2025",
+      "valor": 1700.0,
+      "data": "2026-01-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-01"
+    },
+    {
+      "id": 100001,
+      "tipo": "SAÍDA",
+      "desc": "BONE - GEOAGRESTE",
+      "valor": 82.99,
+      "data": "2026-01-01",
+      "sit": "EFETIVADO",
+      "obs": "mercado livre - 3 bonés convencional",
+      "mesRef": "2026-01"
+    },
+    {
+      "id": 100002,
+      "tipo": "ENTRADA",
+      "desc": "SERVIÇO PONTE II - TANHAÇU",
+      "valor": 5373.0,
+      "data": "2026-01-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-01"
+    },
+    {
+      "id": 100003,
+      "tipo": "SAÍDA",
+      "desc": "COMPRAR CAMISA UV (3 und)",
+      "valor": 50.35,
+      "data": "2026-01-01",
+      "sit": "EFETIVADO",
+      "obs": "compra efetuada dia 22/01 na shopee\nprevisão chegada até dia 30/01",
+      "mesRef": "2026-01"
+    },
+    {
+      "id": 100004,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "COMPRAR CAMISA SOCIAL (2 und)",
+      "valor": 0.0,
+      "data": "2026-01-01",
+      "sit": "PREVISTO",
+      "obs": "",
+      "mesRef": "2026-01"
+    },
+    {
+      "id": 100005,
+      "tipo": "SAÍDA",
+      "desc": "COMPRAR BONÉ PESCADOR (2und)",
+      "valor": 43.8,
+      "data": "2026-01-01",
+      "sit": "EFETIVADO",
+      "obs": "compra efetuada dia 22/01 no Mercado Livre\nprevisão chegada até dia 30/01",
+      "mesRef": "2026-01"
+    },
+    {
+      "id": 100006,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE JANEIRO 2026",
+      "valor": 1522.86,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "FICOU COM VICTOR",
+      "mesRef": "2026-02"
+    },
+    {
+      "id": 100007,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE DO\nSERVIÇO PONTE II - TANHAÇU",
+      "valor": 3747.9,
+      "data": "2026-02-26",
+      "sit": "EFETIVADO",
+      "obs": "FICOU COM FILIPE",
+      "mesRef": "2026-02"
+    },
+    {
+      "id": 100008,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE FEVEREIRO 2026",
+      "valor": 5270.76,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "parte com victor parte com filipe",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100009,
+      "tipo": "SAÍDA",
+      "desc": "Contador PART I",
+      "valor": 750.0,
+      "data": "2026-03-02",
+      "sit": "EFETIVADO",
+      "obs": "(saiu de Filipe)",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100010,
+      "tipo": "SAÍDA",
+      "desc": "TAXA JUCEB",
+      "valor": 361.8,
+      "data": "2026-03-09",
+      "sit": "EFETIVADO",
+      "obs": "300 + 61,80 (saiu de Filipe)",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100011,
+      "tipo": "SAÍDA",
+      "desc": "TAXA PREFEITURA - TLL LICENÇA DE LOCALIZACÃO",
+      "valor": 0.0,
+      "data": "2026-03-01",
+      "sit": "AGUARDANDO",
+      "obs": "500.0",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100012,
+      "tipo": "SAÍDA",
+      "desc": "CERTIFICADO DIGITAL",
+      "valor": 0.0,
+      "data": "2026-03-01",
+      "sit": "AGUARDANDO",
+      "obs": "250.0",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100013,
+      "tipo": "SAÍDA",
+      "desc": "TAXA DA ART",
+      "valor": 0.0,
+      "data": "2026-03-01",
+      "sit": "AGUARDANDO",
+      "obs": "103.03",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100014,
+      "tipo": "SAÍDA",
+      "desc": "TAXA DE REGISTRO CREA CNPJ",
+      "valor": 0.0,
+      "data": "2026-03-01",
+      "sit": "AGUARDANDO",
+      "obs": "308.58",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100015,
+      "tipo": "SAÍDA",
+      "desc": "INSCRIÇÃO PROFESSOR SUBSTITUTO (GRU)",
+      "valor": 150.0,
+      "data": "2026-03-03",
+      "sit": "EFETIVADO",
+      "obs": "(saiu de Victor)",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100016,
+      "tipo": "SAÍDA",
+      "desc": "IPTU",
+      "valor": 0.0,
+      "data": "2026-03-01",
+      "sit": "AGUARDANDO",
+      "obs": "350 AGUARDAR CONFIRMAÇÃO JOAO",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100017,
+      "tipo": "SAÍDA",
+      "desc": "INSCRIÇÃO NO CREA",
+      "valor": 105.0,
+      "data": "2026-03-05",
+      "sit": "EFETIVADO",
+      "obs": "(saiu de Victor)",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100018,
+      "tipo": "SAÍDA",
+      "desc": "PAPELARIA - IMPRESSÃO CONTRATO",
+      "valor": 4.0,
+      "data": "2026-03-20",
+      "sit": "EFETIVADO",
+      "obs": "(saiu de Filipe)",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100019,
+      "tipo": "SAÍDA",
+      "desc": "Almoço Reunião Geral (sabado)",
+      "valor": 27.41,
+      "data": "2026-03-21",
+      "sit": "EFETIVADO",
+      "obs": "almoço da reunião - Portifolio (saiu de Victor)",
+      "mesRef": "2026-03"
+    },
+    {
+      "id": 100020,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE MARÇO 2026",
+      "valor": 3872.55,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100021,
+      "tipo": "SAÍDA",
+      "desc": "Lanche Poli reunao lençois",
+      "valor": 21.0,
+      "data": "2026-04-07",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100022,
+      "tipo": "SAÍDA",
+      "desc": "Contador PART 2",
+      "valor": 750.0,
+      "data": "2026-04-01",
+      "sit": "EFETIVADO",
+      "obs": "(saiu de Filipe)",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100023,
+      "tipo": "ENTRADA",
+      "desc": "SERVIÇO DE LENÇOIS LOGISTICA - PAGO POR UIRA",
+      "valor": 3000.0,
+      "data": "2026-04-13",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100024,
+      "tipo": "SAÍDA",
+      "desc": "SERVIÇO DE LENÇOIS LOGISTICA (CAMPO)",
+      "valor": 3462.6400000000003,
+      "data": "2026-04-11",
+      "sit": "EFETIVADO",
+      "obs": "(saiu de Filipe)",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100025,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "MANUTENÇÃO CONTADOR",
+      "valor": 80.0,
+      "data": "2026-04-07",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100026,
+      "tipo": "SAÍDA",
+      "desc": "PAGAMENTO VICTOR ( LENÇOIS UMA PARTE )",
+      "valor": 540.0,
+      "data": "2026-04-16",
+      "sit": "EFETIVADO",
+      "obs": "(saiu de Filipe) CONVERSAR COMO VAI FICAR O PAGAMENTO PARCELADO",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100027,
+      "tipo": "SAÍDA",
+      "desc": "PAGAMENTO FILIPE ( LENÇOIS UMA PARTE )",
+      "valor": 540.0,
+      "data": "2026-04-16",
+      "sit": "EFETIVADO",
+      "obs": "(saiu de Filipe)",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100028,
+      "tipo": "SAÍDA",
+      "desc": "GASOLINA PARA PEGAR EQUIPAMENTO E ALUGAR CARRO(LENÇOIS)",
+      "valor": 50.0,
+      "data": "2026-04-07",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100029,
+      "tipo": "ENTRADA",
+      "desc": "INVESTIDOR",
+      "valor": 65.91,
+      "data": "2026-04-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-04"
+    },
+    {
+      "id": 100030,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE ABRIL 2026",
+      "valor": 1574.82,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100031,
+      "tipo": "SAÍDA",
+      "desc": "SERVIÇO MUDAR O NOME DA EMPRESA",
+      "valor": 500.0,
+      "data": "2026-05-08",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100032,
+      "tipo": "SAÍDA",
+      "desc": "CREA DA EMPRESA",
+      "valor": 324.63,
+      "data": "2026-05-08",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100033,
+      "tipo": "ENTRADA",
+      "desc": "LENÇOIS UIRA",
+      "valor": 2000.0,
+      "data": "2026-05-15",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100034,
+      "tipo": "SAÍDA",
+      "desc": "PAGAMENTO FILIPE  (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-05-16",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100035,
+      "tipo": "SAÍDA",
+      "desc": "PAGAMENTO VICTOR (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-05-17",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100036,
+      "tipo": "SAÍDA",
+      "desc": "PAGAMENTO VICTOR E FILIPE (SERVIÇO CLAUDOMIRO - CADASTRO RURAL)",
+      "valor": 2000.0,
+      "data": "2026-05-18",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100037,
+      "tipo": "ENTRADA",
+      "desc": "PAGAMENTO SERVIÇO CLAUDOMIRO - CADASTRO RURAL",
+      "valor": 2000.0,
+      "data": "2026-05-12",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100038,
+      "tipo": "ENTRADA",
+      "desc": "SOBROU DO CURSO DE PILOTO",
+      "valor": 833.97,
+      "data": "2026-05-18",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100039,
+      "tipo": "SAÍDA",
+      "desc": "3 BUSCAS DOS CONFRONTATES - 39,58 CADA",
+      "valor": 118.74,
+      "data": "2026-05-21",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-05"
+    },
+    {
+      "id": 100040,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE MAIO 2026",
+      "valor": 1865.42,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100041,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "SERVIÇO MUDAR O NOME DA EMPRESA",
+      "valor": 100.0,
+      "data": "2026-06-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100042,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "LENÇOIS UIRA",
+      "valor": 2000.0,
+      "data": "2026-06-10",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100043,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO FILIPE  (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-06-10",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100044,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO VICTOR (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-06-10",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100045,
+      "tipo": "SAÍDA",
+      "desc": "PAGAMENTO DO REGISTRO DA EMPRESA NO CREA",
+      "valor": 324.63,
+      "data": "2026-06-07",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100046,
+      "tipo": "SAÍDA",
+      "desc": "2 BUSCAS DOS CONFRONTATES - 39,58 CAD2A",
+      "valor": 79.16,
+      "data": "2026-06-08",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100047,
+      "tipo": "SAÍDA",
+      "desc": "CERIDAO DE INTEIRO TEOR DA MAT LENCOIS Nº907",
+      "valor": 118.78,
+      "data": "2026-06-08",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100048,
+      "tipo": "SAÍDA",
+      "desc": "CERIDAO DE INTEIRO TEOR DA MAT LENCOIS Nº 1896 UIRÁ",
+      "valor": 118.78,
+      "data": "2026-06-30",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100049,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "2 BUSCAS DOS CONFRONTATES - 39,58 CAD2A",
+      "valor": 79.16,
+      "data": "2026-06-10",
+      "sit": "AGUARDANDO",
+      "obs": "FALTA 1 BUSCA, CREDITO NA PLATAFORMA",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100050,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "CERIDAO DE INTEIRO TEOR DA MAT LENCOIS Nº907",
+      "valor": 118.78,
+      "data": "2026-06-10",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100051,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "CERIDAO DE INTEIRO TEOR DA MAT LENCOIS Nº 1896 UIRÁ",
+      "valor": 118.78,
+      "data": "2026-06-10",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-06"
+    },
+    {
+      "id": 100052,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE JUNHO 2026",
+      "valor": 1224.07,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-07"
+    },
+    {
+      "id": 100053,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "MANUTENÇÃO CONTADOR",
+      "valor": 80.0,
+      "data": "2026-07-07",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-07"
+    },
+    {
+      "id": 100054,
+      "tipo": "SAÍDA",
+      "desc": "ANUIDADE DA EMPRESA NO CREA-BA",
+      "valor": 388.7,
+      "data": "2026-07-15",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-07"
+    },
+    {
+      "id": 100055,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "LENÇOIS UIRA",
+      "valor": 2000.0,
+      "data": "2026-07-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-07"
+    },
+    {
+      "id": 100056,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO FILIPE  (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-07-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-07"
+    },
+    {
+      "id": 100057,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO VICTOR (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-07-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-07"
+    },
+    {
+      "id": 100058,
+      "tipo": "SAÍDA",
+      "desc": "MAQUINA DE IMPRESSÃO DE GUIA (REURB)",
+      "valor": 78.99,
+      "data": "2026-07-28",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-07"
+    },
+    {
+      "id": 100059,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE JULHO 2026",
+      "valor": 756.38,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-08"
+    },
+    {
+      "id": 100060,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "MANUTENÇÃO CONTADOR",
+      "valor": 80.0,
+      "data": "2026-08-07",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-08"
+    },
+    {
+      "id": 100061,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "LENÇOIS UIRA",
+      "valor": 2000.0,
+      "data": "2026-08-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-08"
+    },
+    {
+      "id": 100062,
+      "tipo": "SAÍDA",
+      "desc": "10 ROLOS 58 MM",
+      "valor": 22.99,
+      "data": "2026-08-17",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-08"
+    },
+    {
+      "id": 100063,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO FILIPE  (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-08-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-08"
+    },
+    {
+      "id": 100064,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO VICTOR (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-08-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-08"
+    },
+    {
+      "id": 100065,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE AGOSTO 2026",
+      "valor": 733.39,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-09"
+    },
+    {
+      "id": 100066,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "MANUTENÇÃO CONTADOR",
+      "valor": 80.0,
+      "data": "2026-09-07",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-09"
+    },
+    {
+      "id": 100067,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "LENÇOIS UIRA",
+      "valor": 2000.0,
+      "data": "2026-09-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-09"
+    },
+    {
+      "id": 100068,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO FILIPE  (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-09-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-09"
+    },
+    {
+      "id": 100069,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO VICTOR (LENÇOIS)",
+      "valor": 800.0,
+      "data": "2026-09-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-09"
+    },
+    {
+      "id": 100070,
+      "tipo": "ENTRADA",
+      "desc": "GEORREF. CENTRO SALVADOR (CONTATO FILIPE) EM 1/2",
+      "valor": 2000.0,
+      "data": "2026-09-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-09"
+    },
+    {
+      "id": 100071,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE SETEMBRO 2026",
+      "valor": 2733.39,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-10"
+    },
+    {
+      "id": 100072,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "MANUTENÇÃO CONTADOR",
+      "valor": 80.0,
+      "data": "2026-10-07",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-10"
+    },
+    {
+      "id": 100073,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "LENÇOIS UIRA",
+      "valor": 3000.0,
+      "data": "2026-10-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-10"
+    },
+    {
+      "id": 100074,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO FILIPE  (LENÇOIS)",
+      "valor": 1000.0,
+      "data": "2026-10-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-10"
+    },
+    {
+      "id": 100075,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "PAGAMENTO VICTOR (LENÇOIS)",
+      "valor": 1000.0,
+      "data": "2026-10-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-10"
+    },
+    {
+      "id": 100076,
+      "tipo": "SAÍDA",
+      "desc": "CERTIFICADO DIGITAL VICTOR",
+      "valor": 140.0,
+      "data": "2026-10-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-10"
+    },
+    {
+      "id": 100077,
+      "tipo": "SAÍDA",
+      "desc": "CRÉDITO CHIP EMPRESA",
+      "valor": 17.0,
+      "data": "2026-10-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-10"
+    },
+    {
+      "id": 100078,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "GEORREF. CENTRO SALVADOR (CONTATO FILIPE) EM 2/2",
+      "valor": 2000.0,
+      "data": "2026-10-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-10"
+    },
+    {
+      "id": 100079,
+      "tipo": "SAÍDA",
+      "desc": "CREA ART- Serviço CARLOS PORTO SANTOS",
+      "valor": 108.39,
+      "data": "2026-10-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-10"
+    },
+    {
+      "id": 100080,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE OUTUBRO 2026",
+      "valor": 2468.0,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-11"
+    },
+    {
+      "id": 100081,
+      "tipo": "SAÍDA FUTURA",
+      "desc": "MANUTENÇÃO CONTADOR",
+      "valor": 80.0,
+      "data": "2026-11-07",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-11"
+    },
+    {
+      "id": 100082,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "GEORREF. CENTRO SALVADOR (CONTATO FILIPE) EM 2/2",
+      "valor": 2000.0,
+      "data": "2026-11-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-11"
+    },
+    {
+      "id": 100083,
+      "tipo": "SAÍDA",
+      "desc": "Pagamento DARF Declaração E - CAC / E Social atrasada de Março",
+      "valor": 100.0,
+      "data": "2026-11-12",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-11"
+    },
+    {
+      "id": 100084,
+      "tipo": "SAÍDA",
+      "desc": "PAGAMENTO SOCIOS (VICTOR E FILIPE)",
+      "valor": 1550.0,
+      "data": "2026-11-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-11"
+    },
+    {
+      "id": 100085,
+      "tipo": "SAÍDA",
+      "desc": "CREA ART- Serviço CARLOS PORTO SANTOS",
+      "valor": 108.39,
+      "data": "2026-11-23",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-11"
+    },
+    {
+      "id": 100086,
+      "tipo": "ENTRADA",
+      "desc": "APORTE REMANESCENTE NOVEMBRO 2026",
+      "valor": 709.61,
+      "data": "2026-02-01",
+      "sit": "EFETIVADO",
+      "obs": "",
+      "mesRef": "2026-12"
+    },
+    {
+      "id": 100087,
+      "tipo": "SAÍDA",
+      "desc": "MANUTENÇÃO CONTADOR",
+      "valor": 80.0,
+      "data": "2026-12-07",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-12"
+    },
+    {
+      "id": 100088,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "TFF – Fiscalização de Funcionamento",
+      "valor": 800.0,
+      "data": "2026-12-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-12"
+    },
+    {
+      "id": 100089,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "CREA ANUAL - CNPJ",
+      "valor": 633.4,
+      "data": "2026-12-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-12"
+    },
+    {
+      "id": 100090,
+      "tipo": "ENTRADA FUTURA",
+      "desc": "CREA ANUAL VICTOR",
+      "valor": 704.51,
+      "data": "2026-12-01",
+      "sit": "AGUARDANDO",
+      "obs": "",
+      "mesRef": "2026-12"
+    }
+  ]
+}

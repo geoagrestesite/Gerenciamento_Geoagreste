@@ -1,0 +1,26 @@
+# GeoAgreste — Central de Gestão Offline
+
+## Como iniciar
+1. Extraia a pasta `GeoAgreste_Gestao_Offline` para um local permanente no computador.
+2. Abra `index.html` no Google Chrome ou Microsoft Edge.
+3. Entre com usuário `admin` e senha `admin`.
+4. Escolha um dos quatro módulos no painel inicial.
+
+## Módulos incluídos
+- Caixa e Gestão Empresarial
+- Orçamentos e Propostas
+- Gestão de Atividades
+- Planejamento e Registros
+
+Os quatro HTML originais foram mantidos na pasta `modulos`. O módulo Caixa recebeu a importação da planilha e os 91 lançamentos reconhecidos da aba `CAIXA 2026` foram usados como base inicial. A importação de Excel está disponível pelo botão **Importar Excel** dentro do módulo Caixa. O sistema pergunta se deseja substituir ou acrescentar os lançamentos existentes.
+
+## Armazenamento e segurança
+Esta versão usa armazenamento local do navegador (`localStorage`), sem servidor ou banco de dados central. Os dados permanecem no perfil do navegador e computador em que foram registrados. Limpar os dados do navegador, trocar de perfil ou de computador pode fazer os registros deixarem de aparecer. Exporte/guarde cópias de segurança periodicamente; os dados dos módulos não são sincronizados automaticamente entre computadores.
+
+O login `admin/admin` é inicial e apenas uma barreira visual local. Não oferece segurança equivalente a autenticação de servidor e não deve proteger informações sensíveis.
+
+## Limitações offline
+A navegação e o armazenamento dos dados são locais. Algumas bibliotecas externas já utilizadas pelos módulos originais (gráficos, mapas, ícones e geração de PDF) e os mapas-base podem depender de internet. Os mapas também dependem de serviços de tiles externos. O importador XLSX foi implementado no navegador e utiliza `DecompressionStream`, disponível em versões atuais do Chrome/Edge.
+
+## Observação importante sobre a planilha
+A importação preserva tipo, descrição, valor numérico, data, situação e observação quando esses dados estão preenchidos. Fórmulas sem valor calculado foram importadas como zero, com aviso na observação para revisão. Registros sem data recebem o primeiro dia do mês correspondente à seção em que aparecem. Recomenda-se conferir os lançamentos sinalizados antes de usar os totais para decisões financeiras.
