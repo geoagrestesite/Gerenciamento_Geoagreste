@@ -482,6 +482,8 @@
             animation: slideInRight 0.3s ease forwards;
         }
 
+        .badge-ressarcir { display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border-radius:6px; background:rgba(245,158,11,.14); color:#fbbf24; border:1px solid rgba(245,158,11,.32); font-size:11px; font-weight:700; }
+
         .toast.success { border-color: var(--success); }
         .toast.error { border-color: var(--danger); }
 
@@ -522,7 +524,7 @@
             <div class="stat-line"><span>Total Geral:</span> <strong id="stat-total">0</strong></div>
             <div class="stat-line"><span>Pendentes:</span> <strong id="stat-pendentes">0</strong></div>
             <div class="stat-line"><span>Falta Auditoria:</span> <strong id="stat-auditoria">0</strong></div>
-            <div class="stat-line"><span>Falta Publicar:</span> <strong id="stat-publicacao">0</strong></div>
+            <div class="stat-line"><span>A ser ressarcido:</span> <strong id="stat-ressarcir">0</strong></div>
         </div>
     </aside>
 
@@ -613,6 +615,14 @@
                 </div>
 
                 <div class="form-group">
+                    <label>Situação</label>
+                    <select id="task-situacao" class="form-control">
+                        <option value="normal">Regular</option>
+                        <option value="a_ressarcir">A ser ressarcido</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
                     <label>Prioridade</label>
                     <select id="task-prioridade" class="form-control">
                         <option value="baixa">Baixa</option>
@@ -659,6 +669,7 @@
         const inputResp = document.getElementById('task-responsavel');
         const inputPub = document.getElementById('task-publicacao');
         const inputPrio = document.getElementById('task-prioridade');
+        const inputSituacao = document.getElementById('task-situacao');
         const inputStatus = document.getElementById('task-status');
 
         // 4. Inicialização
@@ -732,7 +743,8 @@
             document.getElementById('stat-total').innerText = tarefas.length;
             document.getElementById('stat-pendentes').innerText = counts.fazer;
             document.getElementById('stat-auditoria').innerText = counts.auditoria;
-            document.getElementById('stat-publicacao').innerText = counts.publicacao;
+            const ressarcir = tarefas.filter(t => t.situacao === 'a_ressarcir').length;
+            document.getElementById('stat-ressarcir').innerText = ressarcir;
         }
 
         // 6. Criação do HTML do Cartão (Com os novos campos)
@@ -751,6 +763,8 @@
             else avatarHtml = `<div class="avatar av-ambos"><i class="fa-solid fa-users" style="font-size: 8px;"></i></div> <span style="color:#cbd5e1">Ambos</span>`;
 
             let badgePub = tarefa.publicacao ? `<span class="badge-pub"><i class="fa-solid fa-bullhorn"></i> ${tarefa.publicacao}</span>` : '';
+            const badgeSituacao = tarefa.situacao === 'a_ressarcir' ? '<span class="badge-ressarcir"><i class="fa-solid fa-hand-holding-dollar"></i> A ser ressarcido</span>' : '';
+            if (!tarefa.situacao) tarefa.situacao = 'normal';
 
             div.innerHTML = `
                 <div class="card-header">
@@ -762,7 +776,7 @@
                 <div class="card-atividade">${tarefa.atividade}</div>
                 ${tarefa.conteudo ? `<div class="card-conteudo">${tarefa.conteudo}</div>` : ''}
                 
-                ${badgePub ? `<div class="card-badges">${badgePub}</div>` : ''}
+                ${(badgePub || badgeSituacao) ? `<div class="card-badges">${badgePub} ${badgeSituacao}</div>` : ''}
 
                 <div class="card-footer">
                     <div class="assignee">${avatarHtml}</div>
@@ -819,6 +833,7 @@
             inputPub.value = '';
             inputResp.value = 'Victor';
             inputPrio.value = 'media';
+            inputSituacao.value = 'normal';
             inputStatus.value = 'fazer';
             modal.style.display = 'flex';
             inputAtividade.focus();
@@ -842,6 +857,7 @@
                 publicacao: inputPub.value.trim().toUpperCase(),
                 responsavel: inputResp.value,
                 prioridade: inputPrio.value,
+                situacao: inputSituacao.value,
                 status: inputStatus.value,
                 data: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })
             };
