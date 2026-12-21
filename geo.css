@@ -1,0 +1,23 @@
+.modal,.modal-content{max-height:calc(100dvh - 24px)!important;overflow-y:auto!important}
+.modal-content>*,.view-panel>*,aside>*{flex-shrink:0}
+aside{overflow-y:auto!important}
+main{min-height:0;overflow-y:auto!important}
+.data-table-wrapper{flex:0 0 auto!important;overflow:visible!important}
+.table-responsive{overflow-x:auto}
+@media(max-height:820px){.view-panel{padding:16px!important}body>main>header{height:60px!important}}
+.geo-bar{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.geo-bar span{flex:1}
+.geo-bar button,.geo-bar select{background:#27272a;color:#fff;border:1px solid #3f3f46;border-radius:8px;padding:9px 14px;cursor:pointer}.geo-bar .on{background:#7ab929;color:#0b1f12;font-weight:700}
+.geo-resumo{grid-column:1/-1;overflow-x:auto}.geo-resumo table,.geo-excel{width:100%;border-collapse:collapse}
+.geo-resumo td,.geo-resumo th,.geo-excel td,.geo-excel th{border:1px solid #3f3f46!important;padding:9px 12px!important;text-align:left}
+.geo-resumo .v{color:#4ade80}.geo-resumo .r{color:#f87171}.geo-resumo .a{color:#facc15}
+.geo-excel tr.v{background:rgba(34,197,94,.13)}.geo-excel tr.r{background:rgba(239,68,68,.13)}.geo-excel tr.a{background:rgba(250,204,21,.13)}
+.geo-excel tr.v td:first-child{box-shadow:inset 5px 0 #22c55e}.geo-excel tr.r td:first-child{box-shadow:inset 5px 0 #ef4444}.geo-excel tr.a td:first-child{box-shadow:inset 5px 0 #facc15}
+.geo-excel tr.v b,.geo-excel tr.v .geo-sit{color:#4ade80}.geo-excel tr.r b,.geo-excel tr.r .geo-sit{color:#f87171}.geo-excel tr.a b,.geo-excel tr.a .geo-sit{color:#facc15}
+.geo-excel tr.mes td{background:#213a1c;font-weight:700}.geo-sit{font-weight:700;font-size:11px}
+/* tela inicial */
+#login,#home{position:relative}
+.grid .module{border:1px solid var(--c);border-top-width:6px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 30%,#0b1a10),#0b1a10 75%)}
+.grid .module:hover{border-color:var(--c);box-shadow:0 18px 45px color-mix(in srgb,var(--c) 35%,transparent)}
+.module .ico{background:var(--c);color:#08140c}.module .eyebrow,.module .open{color:var(--c)}
+.c0{--c:#7ac943}.c1{--c:#ffa62b}.c2{--c:#38bdf8}.c3{--c:#c084fc}
+#login .login-card{background:#0d2114ee;border-color:#35602a}#login .primary{background:#7ab929;color:#0b1f12}#home .eyebrow{letter-spacing:1px}
