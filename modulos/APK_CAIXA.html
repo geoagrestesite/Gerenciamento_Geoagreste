@@ -610,9 +610,9 @@
                 let futuro = 0;
 
                 DB.financeiro.forEach(tx => {
-                    if(String(tx.tipo || '').startsWith('ENTRADA') && ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase())) { saldo += Number(tx.valor) || 0; entradas += Number(tx.valor) || 0; }
+                    if(tx.tipo === 'ENTRADA' && ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase())) { saldo += Number(tx.valor) || 0; entradas += Number(tx.valor) || 0; }
                     if(tx.tipo === 'SAÍDA' && (['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase()) || tx.sit === 'AGUARDANDO')) { saldo -= Number(tx.valor) || 0; saidas += Number(tx.valor) || 0; }
-                    if(tx.tipo === 'ENTRADA FUTURA') futuro += tx.valor;
+                    if(tx.tipo === 'ENTRADA FUTURA' || tx.tipo === 'SAÍDA FUTURA') futuro += Number(tx.valor) || 0;
                 });
 
                 const fmt = (v) => v.toLocaleString('pt-br', {style: 'currency', currency: 'BRL'});
@@ -640,7 +640,7 @@
                     const rows = txs.filter(tx => (tx.mesRef || (tx.data || '2026-01').slice(0,7)) === month);
                     rows.forEach(tx => {
                         const amount = Number(tx.valor) || 0;
-                        if(String(tx.tipo || '').startsWith('ENTRADA') && ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase())) running += amount;
+                        if(tx.tipo === 'ENTRADA' && ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase())) running += amount;
                         if(tx.tipo === 'SAÍDA' && (['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase()) || tx.sit === 'AGUARDANDO')) running -= amount;
                     });
                     return Number(running.toFixed(2));
@@ -751,7 +751,7 @@
                     {key:'lng', label:'Longitude (Mapa)', type:'number'}
                 ],
                 financeiro: [
-                    {key:'tipo', label:'Tipo de Movimentação', type:'select', opts:['ENTRADA','SAÍDA','ENTRADA FUTURA']},
+                    {key:'tipo', label:'Tipo de Movimentação', type:'select', opts:['ENTRADA','SAÍDA','ENTRADA FUTURA','SAÍDA FUTURA']},
                     {key:'desc', label:'Descrição', type:'text', full:true},
                     {key:'valor', label:'Valor (R$)', type:'number'},
                     {key:'data', label:'Data Lançamento', type:'date'},
@@ -786,7 +786,7 @@
                 const years=[...new Set([...all.map(x=>ref(x).slice(0,4)),year,'2026','2027'])].sort();
                 const money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
                 const sum=a=>a.reduce((s,x)=>s+(+x.valor||0),0);
-                const calc=(items,ini)=>{const liquidado=x=>['ENTREGUE','EFETIVADO'].includes(String(x.sit||'').toUpperCase());const e=sum(items.filter(x=>String(x.tipo||'').startsWith('ENTRADA')&&liquidado(x))),s=sum(items.filter(x=>x.tipo==='SAÍDA'&&(liquidado(x)||x.sit==='AGUARDANDO'))),r=sum(items.filter(x=>String(x.sit||'').toUpperCase()==='A SER RESSARCIDO')),p=sum(items.filter(x=>!liquidado(x)&&x.sit!=='A SER RESSARCIDO'));return{ini,e,s,p,r,fim:ini+e-s}};
+                const calc=(items,ini)=>{const liquidado=x=>['ENTREGUE','EFETIVADO'].includes(String(x.sit||'').toUpperCase());const e=sum(items.filter(x=>x.tipo==='ENTRADA'&&liquidado(x))),s=sum(items.filter(x=>x.tipo==='SAÍDA'&&(liquidado(x)||x.sit==='AGUARDANDO'))),r=sum(items.filter(x=>String(x.sit||'').toUpperCase()==='A SER RESSARCIDO')),p=sum(items.filter(x=>!liquidado(x)&&x.sit!=='A SER RESSARCIDO'));return{ini,e,s,p,r,fim:ini+e-s}};
                 const before=calc(all.filter(x=>ref(x)<year+'-01'),0).fim;
                 let acc=before;
                 const rows=names.map((name,i)=>{const key=year+'-'+String(i+1).padStart(2,'0'),items=all.filter(x=>ref(x)===key).sort((a,b)=>(a.data||'').localeCompare(b.data||'')),c=calc(items,acc);acc=c.fim;return{name,key,items,...c}});
