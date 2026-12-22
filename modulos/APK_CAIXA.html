@@ -356,6 +356,13 @@
                     </div>
                     <div class="kpi-card">
                         <div>
+                            <div class="kpi-icon"><i class="fa-solid fa-coins"></i></div>
+                            <div class="kpi-label">Rendimentos Financeiros</div>
+                        </div>
+                        <div class="kpi-value" style="color:#38bdf8" id="kpi-rendimentos">R$ 0,00</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div>
                             <div class="kpi-icon"><i class="fa-solid fa-layer-group"></i></div>
                             <div class="kpi-label">Projetos Ativos</div>
                         </div>
@@ -607,11 +614,16 @@
                 let saldo = 0;
                 let entradas = 0;
                 let saidas = 0;
+                let rendimentos = 0;
                 let futuro = 0;
 
                 DB.financeiro.forEach(tx => {
-                    if(tx.tipo === 'ENTRADA' && ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase())) { saldo += Number(tx.valor) || 0; entradas += Number(tx.valor) || 0; }
-                    if(tx.tipo === 'SAÍDA' && (['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase()) || tx.sit === 'AGUARDANDO')) { saldo -= Number(tx.valor) || 0; saidas += Number(tx.valor) || 0; }
+                    const liquidado = ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase());
+                    // Somente entradas efetivas compõem o saldo disponível.
+                    if(tx.tipo === 'ENTRADA' && liquidado) { saldo += Number(tx.valor) || 0; entradas += Number(tx.valor) || 0; }
+                    // Rendimento CDI é uma categoria própria e só entra após o crédito efetivo.
+                    if(tx.tipo === 'RENDIMENTO FINANCEIRO' && liquidado) { saldo += Number(tx.valor) || 0; rendimentos += Number(tx.valor) || 0; }
+                    if(tx.tipo === 'SAÍDA' && (liquidado || tx.sit === 'AGUARDANDO')) { saldo -= Number(tx.valor) || 0; saidas += Number(tx.valor) || 0; }
                     if(tx.tipo === 'ENTRADA FUTURA' || tx.tipo === 'SAÍDA FUTURA') futuro += Number(tx.valor) || 0;
                 });
 
@@ -619,8 +631,10 @@
                 
                 document.getElementById('sidebar-saldo').innerText = fmt(saldo);
                 document.getElementById('kpi-saldo').innerText = fmt(saldo);
+                const rendimentoKpi = document.getElementById('kpi-rendimentos');
+                if(rendimentoKpi) rendimentoKpi.innerText = fmt(rendimentos);
                 
-                return { saldo, entradas, saidas, futuro };
+                return { saldo, entradas, saidas, rendimentos, futuro };
             },
 
             renderDashboard() {
@@ -640,8 +654,9 @@
                     const rows = txs.filter(tx => (tx.mesRef || (tx.data || '2026-01').slice(0,7)) === month);
                     rows.forEach(tx => {
                         const amount = Number(tx.valor) || 0;
-                        if(tx.tipo === 'ENTRADA' && ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase())) running += amount;
-                        if(tx.tipo === 'SAÍDA' && (['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase()) || tx.sit === 'AGUARDANDO')) running -= amount;
+                        const liquidado = ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase());
+                        if((tx.tipo === 'ENTRADA' || tx.tipo === 'RENDIMENTO FINANCEIRO') && liquidado) running += amount;
+                        if(tx.tipo === 'SAÍDA' && (liquidado || tx.sit === 'AGUARDANDO')) running -= amount;
                     });
                     return Number(running.toFixed(2));
                 });
@@ -751,7 +766,7 @@
                     {key:'lng', label:'Longitude (Mapa)', type:'number'}
                 ],
                 financeiro: [
-                    {key:'tipo', label:'Tipo de Movimentação', type:'select', opts:['ENTRADA','SAÍDA','ENTRADA FUTURA','SAÍDA FUTURA']},
+                    {key:'tipo', label:'Tipo de Movimentação', type:'select', opts:['ENTRADA','SAÍDA','ENTRADA FUTURA','SAÍDA FUTURA','RENDIMENTO FINANCEIRO']},
                     {key:'desc', label:'Descrição', type:'text', full:true},
                     {key:'valor', label:'Valor (R$)', type:'number'},
                     {key:'data', label:'Data Lançamento', type:'date'},
@@ -786,7 +801,7 @@
                 const years=[...new Set([...all.map(x=>ref(x).slice(0,4)),year,'2026','2027'])].sort();
                 const money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
                 const sum=a=>a.reduce((s,x)=>s+(+x.valor||0),0);
-                const calc=(items,ini)=>{const liquidado=x=>['ENTREGUE','EFETIVADO'].includes(String(x.sit||'').toUpperCase());const e=sum(items.filter(x=>x.tipo==='ENTRADA'&&liquidado(x))),s=sum(items.filter(x=>x.tipo==='SAÍDA'&&(liquidado(x)||x.sit==='AGUARDANDO'))),r=sum(items.filter(x=>String(x.sit||'').toUpperCase()==='A SER RESSARCIDO')),p=sum(items.filter(x=>!liquidado(x)&&x.sit!=='A SER RESSARCIDO'));return{ini,e,s,p,r,fim:ini+e-s}};
+                const calc=(items,ini)=>{const liquidado=x=>['ENTREGUE','EFETIVADO'].includes(String(x.sit||'').toUpperCase());const e=sum(items.filter(x=>x.tipo==='ENTRADA'&&liquidado(x))),rend=sum(items.filter(x=>x.tipo==='RENDIMENTO FINANCEIRO'&&liquidado(x))),s=sum(items.filter(x=>x.tipo==='SAÍDA'&&(liquidado(x)||x.sit==='AGUARDANDO'))),r=sum(items.filter(x=>String(x.sit||'').toUpperCase()==='A SER RESSARCIDO')),p=sum(items.filter(x=>!liquidado(x)&&x.sit!=='A SER RESSARCIDO'));return{ini,e,rend,s,p,r,fim:ini+e+rend-s}};
                 const before=calc(all.filter(x=>ref(x)<year+'-01'),0).fim;
                 let acc=before;
                 const rows=names.map((name,i)=>{const key=year+'-'+String(i+1).padStart(2,'0'),items=all.filter(x=>ref(x)===key).sort((a,b)=>(a.data||'').localeCompare(b.data||'')),c=calc(items,acc);acc=c.fim;return{name,key,items,...c}});
@@ -796,11 +811,11 @@
                   `<div class="geo-bar"><label>Ano <select onchange="CRUD.selectFinanceMonth(this.value+'-01')">${years.map(y=>`<option ${y===year?'selected':''}>${y}</option>`).join('')}</select></label><button onclick="CRUD.selectFinanceMonth('${+years[years.length-1]+1}-01')">+ Novo ano</button><span></span><button class="${geral?'':'on'}" onclick="CRUD.setFinanceView('mensal')">Mensal</button><button class="${geral?'on':''}" onclick="CRUD.setFinanceView('geral')">Geral do ano</button></div>`+
                   (geral?'':rows.map(m=>`<button class="finance-month-btn ${m.key===cur.key?'active':''}" onclick="CRUD.selectFinanceMonth('${m.key}')">${m.name}<small>${m.items.length} lançamento(s)</small></button>`).join(''));
                 const kpi=(l,v,c='')=>`<div class="finance-month-kpi"><span>${l}</span><strong style="color:${c}">${money(v)}</strong></div>`;
-                document.getElementById('finance-month-summary').innerHTML=kpi(geral?'Saldo inicial do ano':'Saldo inicial (mês anterior)',tot.ini)+kpi('Entradas',tot.e,'#22c55e')+kpi('Saídas',tot.s,'#ef4444')+kpi('Saldo acumulado',tot.fim)+kpi('Previsto / aguardando',tot.p,'#facc15')+`<div class="finance-month-kpi" style="border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.07)"><span style="color:#facc15">A ser ressarcido</span><strong style="color:#facc15">${money(tot.r)}</strong></div>`+
-                  (geral?`<div class="geo-resumo"><table><tr><th>Mês</th><th>Saldo inicial</th><th>Entradas</th><th>Saídas</th><th>Saldo final</th><th>Previsto</th><th>A ressarcir</th></tr>${rows.map(r=>`<tr><td>${r.name}</td><td>${money(r.ini)}</td><td class="v">${money(r.e)}</td><td class="r">${money(r.s)}</td><td><b>${money(r.fim)}</b></td><td class="a">${money(r.p)}</td><td style="color:#facc15;font-weight:700">${money(r.r)}</td></tr>`).join('')}</table></div>`:'');
+                document.getElementById('finance-month-summary').innerHTML=kpi(geral?'Saldo inicial do ano':'Saldo inicial (mês anterior)',tot.ini)+kpi('Entradas',tot.e,'#22c55e')+kpi('Rendimentos CDI',tot.rend,'#38bdf8')+kpi('Saídas',tot.s,'#ef4444')+kpi('Saldo acumulado',tot.fim)+kpi('Previsto / aguardando',tot.p,'#facc15')+`<div class="finance-month-kpi" style="border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.07)"><span style="color:#facc15">A ser ressarcido</span><strong style="color:#facc15">${money(tot.r)}</strong></div>`+
+                  (geral?`<div class="geo-resumo"><table><tr><th>Mês</th><th>Saldo inicial</th><th>Entradas</th><th>Rendimentos CDI</th><th>Saídas</th><th>Saldo final</th><th>Previsto</th><th>A ressarcir</th></tr>${rows.map(r=>`<tr><td>${r.name}</td><td>${money(r.ini)}</td><td class="v">${money(r.e)}</td><td style="color:#38bdf8;font-weight:700">${money(r.rend)}</td><td class="r">${money(r.s)}</td><td><b>${money(r.fim)}</b></td><td class="a">${money(r.p)}</td><td style="color:#facc15;font-weight:700">${money(r.r)}</td></tr>`).join('')}</table></div>`:'');
                 const table=document.getElementById('tbl-financeiro');table.classList.add('geo-excel');
                 table.querySelector('thead').innerHTML='<tr><th>Movimentação</th><th>Data</th><th>Descrição</th><th>Valor</th><th>Situação</th><th>Saldo</th><th>Observações</th><th>Ações</th></tr>';
-                const line=m=>{let run=m.ini;return m.items.map(row=>{const c=calc([row],0);run+=c.fim;const k=row.sit==='A SER RESSARCIDO'?'a':!['EFETIVADO','ENTREGUE'].includes(String(row.sit||'').toUpperCase())||row.tipo.includes('FUTURA')?'a':row.tipo==='SAÍDA'?'r':'v';
+                const line=m=>{let run=m.ini;return m.items.map(row=>{const c=calc([row],0);run+=c.fim;const k=row.sit==='A SER RESSARCIDO'?'a':!['EFETIVADO','ENTREGUE'].includes(String(row.sit||'').toUpperCase())||row.tipo.includes('FUTURA')?'a':row.tipo==='SAÍDA'?'r':row.tipo==='RENDIMENTO FINANCEIRO'?'a':'v';
                   return `<tr class="${k}"><td><b>${row.tipo||'-'}</b></td><td>${row.data?new Date(row.data+'T12:00:00').toLocaleDateString('pt-BR'):'-'}</td><td style="white-space:pre-line">${row.desc||'-'}</td><td><b>${money(row.valor)}</b></td><td><span class="geo-sit">${row.sit||'AGUARDANDO'}</span></td><td>${money(run)}</td><td style="white-space:pre-line">${row.obs||'-'}</td><td style="white-space:nowrap"><button class="btn-icon" onclick="CRUD.openModal(${row.id})"><i class="fa-solid fa-pen"></i></button> <button class="btn-icon" onclick="CRUD.del(${row.id})"><i class="fa-solid fa-trash"></i></button></td></tr>`}).join('')};
                 table.querySelector('tbody').innerHTML=(geral?rows.filter(r=>r.items.length).map(r=>`<tr class="mes"><td colspan="8">${r.name} ${year}</td></tr>`+line(r)).join(''):line(cur))||'<tr><td colspan="8">Nenhum lançamento neste período.</td></tr>';
             },
@@ -981,7 +996,7 @@ const yr=financeMonthSelected.slice(0,4);
             rows.forEach(r=>{
               const t=String(r.A??'').trim().toUpperCase();
               if(t==='TIPO DE MOVIMENTAÇÃO'){month++;return;}
-              if(!['ENTRADA','SAÍDA','ENTRADA FUTURA','SAÍDA FUTURA'].includes(t))return;
+              if(!['ENTRADA','SAÍDA','ENTRADA FUTURA','SAÍDA FUTURA','RENDIMENTO FINANCEIRO'].includes(t))return;
               const date=typeof r.D==='number'&&r.D>0?new Date(Date.UTC(1899,11,30)+r.D*86400000).toISOString().slice(0,10):`${yr}-${String(Math.min(12,Math.max(1,month))).padStart(2,'0')}-01`;
               let sit=String(r.E||'AGUARDANDO').trim().toUpperCase();if(sit==='ENTREGUE')sit='EFETIVADO';if(sit==='EM ANALISE')sit='PREVISTO';
               items.push({id:Date.now()+items.length,tipo:t,desc:String(r.B??'').trim(),valor:typeof r.C==='number'?r.C:0,data:date,sit,obs:String(r.F??'').trim(),mesRef:`${yr}-${String(Math.min(12,Math.max(1,month))).padStart(2,'0')}`});
