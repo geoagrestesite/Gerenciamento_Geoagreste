@@ -716,38 +716,55 @@
             },
 
             renderMap() {
-                if(this.map) { this.map.invalidateSize(); return; }
-                
-                // Inicializa Leaflet
-                this.map = L.map('main-map').setView([-12.97, -40.5], 6); // Centro Bahia
-                L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-                    attribution: 'Tiles &copy; Esri'
-                }).addTo(this.map);
+                if(!this.map) {
+                    // Inicializa Leaflet (uma única vez)
+                    this.map = L.map('main-map').setView([-12.97, -40.5], 6); // Centro Bahia
+                    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                        attribution: 'Tiles &copy; Esri'
+                    }).addTo(this.map);
+                    // Overlay de Ruas para facilitar
+                    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
+                        opacity: 0.8
+                    }).addTo(this.map);
+                    this.pins = L.layerGroup().addTo(this.map);
+                }
+                this.map.invalidateSize();
+                this.renderPins(); // Atualiza a cada visita, incluindo projetos novos, editados e excluídos
+            },
 
-                // Overlay de Ruas para facilitar
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}{r}.png', {
-                    opacity: 0.8
-                }).addTo(this.map);
+            renderPins() {
+                this.pins.clearLayers();
+                const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+                const colors = {'CONCLUÍDO':'#10b981', 'EM ANDAMENTO':'#3b82f6', 'EM CONTATO':'#f59e0b'};
+                const used = {}, points = [];
 
-                // Plotar Pontos
                 DB.projetos.forEach(p => {
-                    if(p.lat && p.lng) {
-                        let color = '#ef4444';
-                        if(p.status === 'CONCLUÍDO') color = '#10b981';
-                        if(p.status === 'EM ANDAMENTO') color = '#3b82f6';
-                        if(p.status === 'EM CONTATO') color = '#f59e0b';
+                    if(!p.lat || !p.lng) return;
+                    // Projetos na mesma cidade: afasta levemente os alfinetes (não altera o dado salvo)
+                    const key = `${p.lat},${p.lng}`;
+                    const n = used[key] = (used[key] ?? -1) + 1;
+                    const radius = n ? 0.012 * Math.ceil(n / 6) : 0;
+                    const point = [p.lat + radius * Math.sin(n * Math.PI / 3), p.lng + radius * Math.cos(n * Math.PI / 3)];
+                    points.push(point);
 
-                        L.circleMarker([p.lat, p.lng], {
-                            radius: 10, fillColor: color, color: '#fff', weight: 2, fillOpacity: 0.9
-                        }).addTo(this.map).bindPopup(`
-                            <div style="color:#333">
-                                <b>${p.nome}</b><br>
-                                ${p.local}<br>
-                                Status: ${p.status}
-                            </div>
-                        `);
-                    }
+                    const icon = L.divIcon({
+                        className: '', iconSize: [28, 38], iconAnchor: [14, 37], popupAnchor: [0, -34],
+                        html: `<svg width="28" height="38" viewBox="0 0 28 38"><path d="M14 1C7 1 1 6.8 1 13.8 1 23 14 37 14 37s13-14 13-23.2C27 6.8 21 1 14 1z" fill="${colors[p.status] || '#ef4444'}" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="4.5" fill="#fff"/></svg>`
+                    });
+                    const value = (Number(p.valor) || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+                    const rows = [['Cliente', p.cliente], ['Cidade/UF', p.local], ['Status', p.status], ['Prioridade', p.prio],
+                                  ['Responsável', p.resp], ['Valor', value], ['Observações', p.obs]]
+                        .filter(([, v]) => v)
+                        .map(([label, v]) => `<div><b>${label}:</b> ${esc(v)}</div>`).join('');
+
+                    L.marker(point, {icon, title: p.nome || ''}).addTo(this.pins)
+                        .bindPopup(`<div style="color:#333;min-width:200px;white-space:pre-line"><strong style="font-size:14px">${esc(p.nome || 'Projeto sem nome')}</strong>${rows}</div>`);
                 });
+
+                // Se algum projeto ficar fora da área visível (ex.: outro estado), ajusta o zoom
+                if(points.some(pt => !this.map.getBounds().contains(pt))) {
+                    this.map.fitBounds(points, {padding:[40, 40], maxZoom: 9});
+                }
             },
 
             filterTable(input) {
@@ -770,7 +787,7 @@
                     {key:'prio', label:'Prioridade', type:'select', opts:['P0','P1','P2','P3']},
                     {key:'nome', label:'Nome do Projeto', type:'text', full:true},
                     {key:'cliente', label:'Cliente / Proprietário', type:'text'},
-                    {key:'local', label:'Município / Local', type:'text'},
+                    {key:'local', label:'Cidade/UF', type:'text'},
                     {key:'valor', label:'Valor do Serviço (R$)', type:'number'},
                     {key:'resp', label:'Responsável Técnico', type:'text'},
                     {key:'status', label:'Status Operacional', type:'select', opts:['NÃO INICIADO','EM CONTATO','EM ANDAMENTO','CONCLUÍDO']},
@@ -885,6 +902,8 @@
                 if(col === 'dashboard' || col === 'mapa') { this.showToast('Selecione uma aba de gestão para adicionar registros.', 'warning'); return; }
 
                 this.currentId = id;
+                this.formToken = (this.formToken || 0) + 1;
+                this.saving = false;
                 document.getElementById('modal-title').innerText = id ? 'Editar Registro' : `Novo em ${col.toUpperCase()}`;
                 
                 const item = id ? DB[col].find(x => x.id === id) : {};
@@ -906,7 +925,7 @@
                     }
 
                     const locationHint = col === 'projetos' && f.key === 'local'
-                        ? `<small id="project-geocode-status" style="display:block;margin-top:6px;color:#9ca3af">Informe o município/local e saia do campo para buscar as coordenadas automaticamente.</small>`
+                        ? `<small id="project-geocode-status" style="display:block;margin-top:6px;color:#9ca3af">Informe Cidade/UF (ex.: Tanhaçu/BA). As coordenadas são buscadas automaticamente.</small>`
                         : '';
                     return `<div class="form-group" style="${f.full ? 'grid-column: span 2' : ''}">
                         <label>${f.label}</label>
@@ -918,6 +937,11 @@
                 document.getElementById('modal-engine').style.display = 'flex';
                 if(col === 'projetos') {
                     const localInput = container.querySelector('[name="local"]');
+                    const latInput = container.querySelector('[name="lat"]');
+                    const lngInput = container.querySelector('[name="lng"]');
+                    // Lembra de qual cidade são as coordenadas atuais
+                    if(Number(latInput.value) && Number(lngInput.value)) latInput.dataset.city = String(item.local || '').trim();
+                    [latInput, lngInput].forEach(el => el.addEventListener('input', () => latInput.dataset.manual = '1'));
                     if(localInput) {
                         localInput.addEventListener('blur', () => this.geocodeProjectLocation(localInput.value));
                         localInput.addEventListener('keydown', ev => {
@@ -927,49 +951,86 @@
                 }
             },
 
+            async fetchCoordinates(query) {
+                const UFS = Object.fromEntries('AC:Acre,AL:Alagoas,AP:Amapá,AM:Amazonas,BA:Bahia,CE:Ceará,DF:Distrito Federal,ES:Espírito Santo,GO:Goiás,MA:Maranhão,MT:Mato Grosso,MS:Mato Grosso do Sul,MG:Minas Gerais,PA:Pará,PB:Paraíba,PR:Paraná,PE:Pernambuco,PI:Piauí,RJ:Rio de Janeiro,RN:Rio Grande do Norte,RS:Rio Grande do Sul,RO:Rondônia,RR:Roraima,SC:Santa Catarina,SP:São Paulo,SE:Sergipe,TO:Tocantins'.split(',').map(x => x.split(':')));
+                const plain = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+                const text = query.replace(/[\s,\/-]+bra[sz]il$/i, '');
+                const parts = text.match(/^(.*)\s*[\/,\-–]\s*([^\/,\-–]+)$/);
+                const state = parts && (UFS[parts[2].trim().toUpperCase()] || Object.values(UFS).find(n => plain(n) === plain(parts[2])));
+                const attempts = state
+                    ? [{city: parts[1].trim(), state, country: 'Brasil'}, {q: `${parts[1].trim()}, ${state}, Brasil`}]
+                    : [{q: `${text}, Brasil`}];
+
+                for(const params of attempts) {
+                    const url = 'https://nominatim.openstreetmap.org/search?' + new URLSearchParams({
+                        format:'jsonv2', limit:'1', countrycodes:'br', 'accept-language':'pt-BR', ...params
+                    });
+                    const abort = new AbortController();
+                    const timer = setTimeout(() => abort.abort(), 8000);
+                    try {
+                        const response = await fetch(url, {signal: abort.signal});
+                        if(!response.ok) throw new Error('Serviço de localização indisponível.');
+                        const [found] = await response.json();
+                        if(found) return {lat: Number(found.lat).toFixed(6), lng: Number(found.lon).toFixed(6)};
+                    } finally {
+                        clearTimeout(timer);
+                    }
+                }
+                return null;
+            },
+
             async geocodeProjectLocation(value) {
                 const query = String(value || '').trim();
                 const container = document.getElementById('modal-fields-container');
+                const localInput = container.querySelector('[name="local"]');
                 const latInput = container.querySelector('[name="lat"]');
                 const lngInput = container.querySelector('[name="lng"]');
                 const status = document.getElementById('project-geocode-status');
                 if(!query || !latInput || !lngInput) return;
 
-                // Não sobrescreve coordenadas já preenchidas manualmente ou de um projeto existente.
-                const hasCoordinates = (Number(latInput.value) !== 0 && latInput.value !== '') &&
-                                       (Number(lngInput.value) !== 0 && lngInput.value !== '');
-                if(hasCoordinates) {
-                    if(status) status.textContent = 'Coordenadas já preenchidas. Você pode mantê-las ou editá-las manualmente.';
-                    return;
-                }
+                // Mantém coordenadas digitadas manualmente ou que já são desta cidade
+                const filled = Number(latInput.value) && Number(lngInput.value);
+                if(filled && (latInput.dataset.manual || latInput.dataset.city === query)) return;
 
-                if(status) status.textContent = 'Buscando coordenadas do município/local...';
+                // Cidade mudou: descarta as coordenadas antigas
+                latInput.value = lngInput.value = '';
+                delete latInput.dataset.manual;
+                status.textContent = 'Buscando coordenadas...';
                 try {
-                    const search = /brasil|brazil/i.test(query) ? query : `${query}, Brasil`;
-                    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR&q=${encodeURIComponent(search)}`;
-                    const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
-                    if(!response.ok) throw new Error('Serviço de localização indisponível.');
-                    const results = await response.json();
-                    if(!results.length) {
-                        if(status) status.textContent = 'Local não encontrado. Tente informar Município / Estado (ex.: Tanhaçu / Bahia) ou preencha as coordenadas manualmente.';
+                    // Reaproveita a busca em andamento para a mesma cidade
+                    if(this.geo?.query !== query) this.geo = {query, promise: this.fetchCoordinates(query)};
+                    const found = await this.geo.promise;
+                    if(!found) this.geo = null;
+                    // Ignora se o campo mudou ou se o usuário digitou coordenadas durante a consulta
+                    if(localInput.value.trim() !== query || latInput.dataset.manual) return;
+                    if(!found) {
+                        status.textContent = 'Cidade não encontrada. Use Cidade/UF (ex.: Tanhaçu/BA).';
                         return;
                     }
-                    // Confere se o usuário não alterou o campo durante a consulta.
-                    const currentQuery = String(container.querySelector('[name="local"]')?.value || '').trim();
-                    if(currentQuery !== query) return;
-                    latInput.value = Number(results[0].lat).toFixed(6);
-                    lngInput.value = Number(results[0].lon).toFixed(6);
-                    if(status) status.textContent = `Coordenadas encontradas: ${Number(results[0].lat).toFixed(6)}, ${Number(results[0].lon).toFixed(6)}. Você pode ajustá-las manualmente.`;
+                    latInput.value = found.lat;
+                    lngInput.value = found.lng;
+                    latInput.dataset.city = query;
+                    status.textContent = `Coordenadas encontradas: ${found.lat}, ${found.lng}`;
                 } catch(error) {
-                    if(status) status.textContent = 'Não foi possível buscar automaticamente. Verifique a conexão ou preencha latitude e longitude manualmente.';
+                    this.geo = null;
+                    status.textContent = 'Não foi possível buscar. Verifique a conexão ou preencha manualmente.';
                     console.warn('Falha na geocodificação do projeto:', error);
                 }
             },
 
-            save(e) {
+            async save(e) {
                 e.preventDefault();
+                if(this.saving) return; // evita cadastro duplicado por clique duplo
                 const col = App.view;
-                const formData = new FormData(e.target);
+                const form = e.target;
+                if(col === 'projetos') {
+                    const token = this.formToken;
+                    this.saving = true;
+                    await this.geocodeProjectLocation(form.querySelector('[name="local"]').value);
+                    if(token !== this.formToken) return; // formulário fechado ou trocado durante a busca
+                    this.saving = false;
+                }
+                const formData = new FormData(form);
                 const obj = {};
 
                 formData.forEach((value, key) => {
@@ -992,6 +1053,10 @@
                     this.showToast('Novo registro criado!', 'success');
                 }
 
+                if(col === 'projetos' && !(obj.lat && obj.lng)) {
+                    this.showToast('Projeto salvo sem alfinete: confira a Cidade/UF.', 'warning');
+                }
+
                 App.saveDB();
                 App.updateFinancials(); // Recalcula se foi financeiro
                 this.renderTable(col);
@@ -1011,6 +1076,8 @@
             },
 
             closeModal() {
+                this.formToken = (this.formToken || 0) + 1;
+                this.saving = false;
                 document.getElementById('modal-engine').style.display = 'none';
             },
 
