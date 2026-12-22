@@ -161,18 +161,18 @@
 
         /* KPI CARDS */
         .dashboard-grid {
-            display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px;
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 14px;
         }
         .kpi-card {
             background: var(--bg-panel); border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg); padding: 24px;
+            border-radius: var(--radius-lg); padding: 17px;
             display: flex; flex-direction: column; justify-content: space-between;
-            height: 140px; transition: transform 0.2s;
+            height: 116px; min-width: 0; transition: transform 0.2s;
         }
-        .kpi-card:hover { transform: translateY(-4px); border-color: var(--brand-primary); }
-        .kpi-icon { font-size: 1.5rem; margin-bottom: 10px; color: var(--text-muted); }
-        .kpi-value { font-size: 2rem; font-weight: 800; font-family: 'JetBrains Mono'; color: white; }
-        .kpi-label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; }
+        .kpi-card:hover { transform: translateY(-3px); border-color: var(--brand-primary); }
+        .kpi-icon { font-size: 1.25rem; margin-bottom: 6px; color: var(--text-muted); }
+        .kpi-value { font-size: 1.55rem; line-height: 1.15; font-weight: 800; font-family: 'JetBrains Mono'; color: white; overflow-wrap: anywhere; }
+        .kpi-label { font-size: 0.75rem; line-height: 1.2; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; }
 
         /* TABLES ADVANCED */
         .data-table-wrapper {
@@ -281,7 +281,7 @@
         .map-legend h4{margin-bottom:8px}.map-legend div{margin:5px 0}.map-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
         .view-panel{min-height:0}
         @media(max-width:1050px){.dashboard-analytics{grid-template-columns:1fr}.chart-panel{min-height:300px}}
-        @media(max-width:700px){.view-panel{padding:14px}.dashboard-grid{gap:12px}.kpi-card{height:auto;min-height:120px;padding:16px}.kpi-value{font-size:1.35rem}.dashboard-map-card{padding:12px}header{padding:0 12px}.header-controls{gap:6px}.header-controls .btn{padding:0 10px;font-size:10px}}
+        @media(max-width:700px){.view-panel{padding:14px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kpi-card{height:104px;min-height:0;padding:13px}.kpi-value{font-size:1.2rem}.kpi-label{font-size:.68rem}.dashboard-map-card{padding:12px}header{padding:0 12px}.header-controls{gap:6px}.header-controls .btn{padding:0 10px;font-size:10px}}
 
     </style>
 <link rel="icon" href="../assets/logo.png"><link rel="stylesheet" href="../geo.css"></head>
@@ -381,6 +381,13 @@
                             <div class="kpi-label">Projetos em Campo</div>
                         </div>
                         <div class="kpi-value" style="color:var(--warning)" id="kpi-andamento">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div>
+                            <div class="kpi-icon"><i class="fa-solid fa-circle-check"></i></div>
+                            <div class="kpi-label">Projetos Concluídos</div>
+                        </div>
+                        <div class="kpi-value" style="color:#22c55e" id="kpi-concluidos">0</div>
                     </div>
                 </div>
 
@@ -642,6 +649,11 @@
                 document.getElementById('kpi-projetos').innerText = DB.projetos.filter(p => p.status !== 'CONCLUÍDO').length;
                 document.getElementById('kpi-tarefas').innerText = DB.tarefas.filter(t => !['PRONTO','CONCLUÍDO'].includes(String(t.status).toUpperCase())).length;
                 document.getElementById('kpi-andamento').innerText = DB.projetos.filter(p => String(p.status).toUpperCase().includes('ANDAMENTO')).length;
+                const concluidosKpi = document.getElementById('kpi-concluidos');
+                if(concluidosKpi) concluidosKpi.innerText = DB.projetos.filter(p => {
+                    const status = String(p.status || '').trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    return status === 'CONCLUIDO' || status === 'CONCLUIDA';
+                }).length;
 
                 // Gráfico de linha: saldo acumulado, eixo X = meses e eixo Y = R$.
                 const ctxFin = document.getElementById('chart-fin');
