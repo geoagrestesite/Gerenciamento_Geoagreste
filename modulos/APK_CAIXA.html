@@ -469,40 +469,23 @@
 
         dayjs.locale('pt-br');
 
-        // --- 1. BANCO DE DADOS UNIFICADO (Baseado nas Imagens) ---
+        // --- 1. BANCO DE DADOS UNIFICADO ---
+        // Estrutura vazia de propósito: nenhum dado fica gravado aqui no código.
+        // Tudo o que aparece no app vem exclusivamente do banco online (Neon via /api/state).
         const INITIAL_DB = {
-            projetos: [
-                { id: 101, prio: 'P0', nome: "LEVANTAMENTO GEODÉSICO 2 PONTES", cliente: "PREF. TANHAÇU", local: "TANHAÇU / BA", valor: 15000.00, status: "CONCLUÍDO", resp: "VICTOR", lat: -14.2185, lng: -41.2485, obs: "Projeto entregue com sucesso." },
-                { id: 102, prio: 'P1', nome: "LEVANTAMENTO PONTE MAIOR", cliente: "PREF. TANHAÇU", local: "TANHAÇU / BA", valor: 15499.00, status: "NÃO INICIADO", resp: "VICTOR", lat: -14.2150, lng: -41.2450, obs: "Aguardando tratativas com Luísa." },
-                { id: 103, prio: 'P2', nome: "SOGRO DE VERIDIANO", cliente: "VANDERLEI", local: "IMBASSAI / BA", valor: 6000.00, status: "EM CONTATO", resp: "FILIPE", lat: -12.4939, lng: -37.9620, obs: "Filipe contatar." },
-                { id: 104, prio: 'P1', nome: "GEORREF. IMÓVEL LENÇÓIS", cliente: "UIRÁ", local: "LENÇÓIS / BA", valor: 10000.00, status: "EM CONTATO", resp: "FILIPE", lat: -12.5620, lng: -41.3887, obs: "Aguardando Uirá." },
-                { id: 105, prio: 'P1', nome: "LICITAÇÃO TOPOGRAFIA", cliente: "PREFEITURA", local: "TANHAÇU / BA", valor: 0.00, status: "EM CONTATO", resp: "VICTOR", lat: -14.2200, lng: -41.2300, obs: "" }
-            ],
+            projetos: [],
             financeiro: [],
-            crm: [
-                { id: 301, nome: "JORGE BRASILEIRO (ENG)", prio: "P0", local: "-", status: "AGUARDANDO", pot: 0, resp: "VICTOR" },
-                { id: 302, nome: "ENG. ELLDER MORADIA", prio: "P1", local: "SALVADOR", status: "EM TRATATIVAS", pot: 12000.00, resp: "VICTOR" },
-                { id: 303, nome: "DR. BRAULIO ADV", prio: "P3", local: "-", status: "EM TRATATIVAS", pot: 0, resp: "FILIPE" },
-                { id: 304, nome: "CONSTRUTORA MOACYR", prio: "P3", local: "-", status: "NÃO INICIADA", pot: 0, resp: "VICTOR" }
-            ],
-            cnpj: [
-                { id: 401, item: "REGISTRO JUCEB", custo: 360.00, prazo: "5-10 DIAS", status: "NÃO INICIADO" },
-                { id: 402, item: "INPI (MARCA)", custo: 142.00, prazo: "-", status: "NÃO INICIADO" },
-                { id: 403, item: "CERTIFICADO DIGITAL", custo: 250.00, prazo: "IMEDIATO", status: "NÃO INICIADO" },
-                { id: 404, item: "CONTRATO SOCIAL", custo: 0.00, prazo: "1 DIA", status: "EM EXECUÇÃO" }
-            ],
-            tarefas: [
-                { id: 501, task: "CARD INSTAGRAM", tema: "MULTIFINALITÁRIO", resp: "VICTOR", status: "PRONTO" },
-                { id: 502, task: "CURSO DRONE TEORIA", tema: "8 MÓDULOS", resp: "VICTOR", status: "PRONTO" },
-                { id: 503, task: "PROSPECTAR CLIENTES", tema: "CAPTAÇÃO", resp: "AMBOS", status: "PENDENTE" }
-            ]
+            crm: [],
+            cnpj: [],
+            tarefas: []
         };
 
-
-        // As movimentações financeiras são carregadas exclusivamente do banco online (Neon).
-        let DB = {...INITIAL_DB, financeiro: []};
-        let backendReady = false;
-        let financeMonthSelected = dayjs().format('YYYY-MM');
+        // O estado real é sempre carregado do banco online (Neon) em App.init() abaixo.
+        let DB = INITIAL_DB;
+        let financeMonthSelected = '2026-01';
+        // Migração de registros antigos: mantém a data e cria uma referência mensal quando ausente.
+        const initialMonthById = Object.fromEntries((INITIAL_DB.financeiro || []).map(tx => [tx.id, tx.mesRef]));
+        (DB.financeiro || []).forEach(tx => { if(!tx.mesRef) tx.mesRef = initialMonthById[tx.id] || (tx.data || '2026-01-01').slice(0,7); });
 
         // --- 2. MOTOR DA APLICAÇÃO ---
         const App = {
@@ -510,42 +493,28 @@
             map: null,
 
             async init() {
-                // O Neon é a única fonte das movimentações financeiras.
-                // Sem leitura válida, bloqueia qualquer gravação para não sobrescrever o banco.
+                // O estado oficial agora vem do Neon via API; sem fallback silencioso para localStorage.
                 try {
-                    const response = await fetch('/api/state', {credentials:'same-origin', cache:'no-store'});
+                    const response = await fetch('/api/state', {credentials:'same-origin'});
                     if (!response.ok) throw new Error('API indisponível ('+response.status+')');
                     const onlineState = await response.json();
-                    if (!onlineState || typeof onlineState !== 'object' || !Array.isArray(onlineState.financeiro)) {
-                        throw new Error('Resposta do banco inválida: coleção financeiro ausente.');
-                    }
-                    DB = {...INITIAL_DB, ...onlineState, financeiro: onlineState.financeiro};
-                    DB.financeiro.forEach(tx => {
-                        if (!tx.mesRef) tx.mesRef = (tx.data || dayjs().format('YYYY-MM-DD')).slice(0,7);
-                    });
-                    backendReady = true;
+                    if (onlineState && Object.keys(onlineState).length) DB = {...DB, ...onlineState};
                     document.documentElement.dataset.backend = 'online';
                 } catch (err) {
-                    backendReady = false;
-                    document.documentElement.dataset.backend = 'offline';
                     console.error('Falha ao carregar dados online:', err);
-                    CRUD.showToast('Não foi possível carregar o Fluxo de Caixa do banco. Nenhuma gravação automática será feita.', 'error');
+                    CRUD.showToast('Não foi possível conectar ao banco online. Verifique o serviço no Render.', 'error');
                 }
-
+                // Configurações Iniciais
                 document.getElementById('current-date').innerText = dayjs().format('DD [de] MMMM, YYYY');
                 this.updateFinancials();
                 this.renderDashboard();
-                this.nav('dashboard');
-
-                // O salvamento automático só inicia após leitura confirmada do Neon.
-                if (backendReady) setInterval(() => this.saveDB(), 5000);
+                this.nav('dashboard'); // Start View
+                
+                // Auto-save a cada 5s (Backup)
+                setInterval(() => this.saveDB(), 5000);
             },
 
             saveDB() {
-                if (!backendReady) {
-                    console.warn('Salvamento bloqueado: os dados oficiais do Neon ainda não foram carregados.');
-                    return;
-                }
                 clearTimeout(this._saveTimer);
                 this._saveTimer = setTimeout(async () => {
                     try {
@@ -601,8 +570,8 @@
                 let futuro = 0;
 
                 DB.financeiro.forEach(tx => {
-                    if(tx.tipo === 'ENTRADA' && tx.sit === 'EFETIVADO') { saldo += tx.valor; entradas += tx.valor; }
-                    if(tx.tipo === 'SAÍDA' && (tx.sit === 'EFETIVADO' || tx.sit === 'AGUARDANDO')) { saldo -= tx.valor; saidas += tx.valor; }
+                    if(String(tx.tipo || '').startsWith('ENTRADA') && ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase())) { saldo += Number(tx.valor) || 0; entradas += Number(tx.valor) || 0; }
+                    if(tx.tipo === 'SAÍDA' && (['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase()) || tx.sit === 'AGUARDANDO')) { saldo -= Number(tx.valor) || 0; saidas += Number(tx.valor) || 0; }
                     if(tx.tipo === 'ENTRADA FUTURA') futuro += tx.valor;
                 });
 
@@ -631,8 +600,8 @@
                     const rows = txs.filter(tx => (tx.mesRef || (tx.data || '2026-01').slice(0,7)) === month);
                     rows.forEach(tx => {
                         const amount = Number(tx.valor) || 0;
-                        if(tx.tipo === 'ENTRADA' && tx.sit === 'EFETIVADO') running += amount;
-                        if(tx.tipo === 'SAÍDA' && ['EFETIVADO','AGUARDANDO'].includes(tx.sit)) running -= amount;
+                        if(String(tx.tipo || '').startsWith('ENTRADA') && ['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase())) running += amount;
+                        if(tx.tipo === 'SAÍDA' && (['ENTREGUE','EFETIVADO'].includes(String(tx.sit || '').toUpperCase()) || tx.sit === 'AGUARDANDO')) running -= amount;
                     });
                     return Number(running.toFixed(2));
                 });
@@ -746,7 +715,7 @@
                     {key:'desc', label:'Descrição', type:'text', full:true},
                     {key:'valor', label:'Valor (R$)', type:'number'},
                     {key:'data', label:'Data Lançamento', type:'date'},
-                    {key:'sit', label:'Situação', type:'select', opts:['EFETIVADO','AGUARDANDO','PREVISTO']}
+                    {key:'sit', label:'Situação', type:'select', opts:['ENTREGUE','EFETIVADO','AGUARDANDO','PREVISTO','A SER RESSARCIDO']}
                 ],
                 crm: [
                     {key:'nome', label:'Nome do Lead', type:'text', full:true},
@@ -777,7 +746,7 @@
                 const years=[...new Set([...all.map(x=>ref(x).slice(0,4)),year,'2026','2027'])].sort();
                 const money=v=>(Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
                 const sum=a=>a.reduce((s,x)=>s+(+x.valor||0),0);
-                const calc=(items,ini)=>{const e=sum(items.filter(x=>x.tipo==='ENTRADA'&&x.sit==='EFETIVADO')),s=sum(items.filter(x=>x.tipo==='SAÍDA'&&(x.sit==='EFETIVADO'||x.sit==='AGUARDANDO'))),p=sum(items.filter(x=>x.tipo.includes('FUTURA')||x.sit!=='EFETIVADO'));return{ini,e,s,p,fim:ini+e-s}};
+                const calc=(items,ini)=>{const liquidado=x=>['ENTREGUE','EFETIVADO'].includes(String(x.sit||'').toUpperCase());const e=sum(items.filter(x=>String(x.tipo||'').startsWith('ENTRADA')&&liquidado(x))),s=sum(items.filter(x=>x.tipo==='SAÍDA'&&(liquidado(x)||x.sit==='AGUARDANDO'))),r=sum(items.filter(x=>String(x.sit||'').toUpperCase()==='A SER RESSARCIDO')),p=sum(items.filter(x=>!liquidado(x)&&x.sit!=='A SER RESSARCIDO'));return{ini,e,s,p,r,fim:ini+e-s}};
                 const before=calc(all.filter(x=>ref(x)<year+'-01'),0).fim;
                 let acc=before;
                 const rows=names.map((name,i)=>{const key=year+'-'+String(i+1).padStart(2,'0'),items=all.filter(x=>ref(x)===key).sort((a,b)=>(a.data||'').localeCompare(b.data||'')),c=calc(items,acc);acc=c.fim;return{name,key,items,...c}});
@@ -787,11 +756,11 @@
                   `<div class="geo-bar"><label>Ano <select onchange="CRUD.selectFinanceMonth(this.value+'-01')">${years.map(y=>`<option ${y===year?'selected':''}>${y}</option>`).join('')}</select></label><button onclick="CRUD.selectFinanceMonth('${+years[years.length-1]+1}-01')">+ Novo ano</button><span></span><button class="${geral?'':'on'}" onclick="CRUD.setFinanceView('mensal')">Mensal</button><button class="${geral?'on':''}" onclick="CRUD.setFinanceView('geral')">Geral do ano</button></div>`+
                   (geral?'':rows.map(m=>`<button class="finance-month-btn ${m.key===cur.key?'active':''}" onclick="CRUD.selectFinanceMonth('${m.key}')">${m.name}<small>${m.items.length} lançamento(s)</small></button>`).join(''));
                 const kpi=(l,v,c='')=>`<div class="finance-month-kpi"><span>${l}</span><strong style="color:${c}">${money(v)}</strong></div>`;
-                document.getElementById('finance-month-summary').innerHTML=kpi(geral?'Saldo inicial do ano':'Saldo inicial (mês anterior)',tot.ini)+kpi('Entradas',tot.e,'#22c55e')+kpi('Saídas',tot.s,'#ef4444')+kpi('Saldo acumulado',tot.fim)+kpi('Previsto / aguardando',tot.p,'#facc15')+
-                  (geral?`<div class="geo-resumo"><table><tr><th>Mês</th><th>Saldo inicial</th><th>Entradas</th><th>Saídas</th><th>Saldo final</th><th>Previsto</th></tr>${rows.map(r=>`<tr><td>${r.name}</td><td>${money(r.ini)}</td><td class="v">${money(r.e)}</td><td class="r">${money(r.s)}</td><td><b>${money(r.fim)}</b></td><td class="a">${money(r.p)}</td></tr>`).join('')}</table></div>`:'');
+                document.getElementById('finance-month-summary').innerHTML=kpi(geral?'Saldo inicial do ano':'Saldo inicial (mês anterior)',tot.ini)+kpi('Entradas',tot.e,'#22c55e')+kpi('Saídas',tot.s,'#ef4444')+kpi('Saldo acumulado',tot.fim)+kpi('Previsto / aguardando',tot.p,'#facc15')+`<div class="finance-month-kpi" style="border-color:rgba(250,204,21,.45);background:rgba(250,204,21,.07)"><span style="color:#facc15">A ser ressarcido</span><strong style="color:#facc15">${money(tot.r)}</strong></div>`+
+                  (geral?`<div class="geo-resumo"><table><tr><th>Mês</th><th>Saldo inicial</th><th>Entradas</th><th>Saídas</th><th>Saldo final</th><th>Previsto</th><th>A ressarcir</th></tr>${rows.map(r=>`<tr><td>${r.name}</td><td>${money(r.ini)}</td><td class="v">${money(r.e)}</td><td class="r">${money(r.s)}</td><td><b>${money(r.fim)}</b></td><td class="a">${money(r.p)}</td><td style="color:#facc15;font-weight:700">${money(r.r)}</td></tr>`).join('')}</table></div>`:'');
                 const table=document.getElementById('tbl-financeiro');table.classList.add('geo-excel');
                 table.querySelector('thead').innerHTML='<tr><th>Movimentação</th><th>Data</th><th>Descrição</th><th>Valor</th><th>Situação</th><th>Saldo</th><th>Observações</th><th>Ações</th></tr>';
-                const line=m=>{let run=m.ini;return m.items.map(row=>{const c=calc([row],0);run+=c.fim;const k=row.sit!=='EFETIVADO'||row.tipo.includes('FUTURA')?'a':row.tipo==='SAÍDA'?'r':'v';
+                const line=m=>{let run=m.ini;return m.items.map(row=>{const c=calc([row],0);run+=c.fim;const k=row.sit==='A SER RESSARCIDO'?'a':!['EFETIVADO','ENTREGUE'].includes(String(row.sit||'').toUpperCase())||row.tipo.includes('FUTURA')?'a':row.tipo==='SAÍDA'?'r':'v';
                   return `<tr class="${k}"><td><b>${row.tipo||'-'}</b></td><td>${row.data?new Date(row.data+'T12:00:00').toLocaleDateString('pt-BR'):'-'}</td><td style="white-space:pre-line">${row.desc||'-'}</td><td><b>${money(row.valor)}</b></td><td><span class="geo-sit">${row.sit||'AGUARDANDO'}</span></td><td>${money(run)}</td><td style="white-space:pre-line">${row.obs||'-'}</td><td style="white-space:nowrap"><button class="btn-icon" onclick="CRUD.openModal(${row.id})"><i class="fa-solid fa-pen"></i></button> <button class="btn-icon" onclick="CRUD.del(${row.id})"><i class="fa-solid fa-trash"></i></button></td></tr>`}).join('')};
                 table.querySelector('tbody').innerHTML=(geral?rows.filter(r=>r.items.length).map(r=>`<tr class="mes"><td colspan="8">${r.name} ${year}</td></tr>`+line(r)).join(''):line(cur))||'<tr><td colspan="8">Nenhum lançamento neste período.</td></tr>';
             },
