@@ -893,13 +893,65 @@
                         inputHTML = `<input type="${f.type}" name="${f.key}" value="${val}" class="input-field" ${f.key === 'lat' || f.key === 'lng' ? 'step="0.00001"' : 'step="0.01"'}>`;
                     }
 
+                    const locationHint = col === 'projetos' && f.key === 'local'
+                        ? `<small id="project-geocode-status" style="display:block;margin-top:6px;color:#9ca3af">Informe o município/local e saia do campo para buscar as coordenadas automaticamente.</small>`
+                        : '';
                     return `<div class="form-group" style="${f.full ? 'grid-column: span 2' : ''}">
                         <label>${f.label}</label>
                         ${inputHTML}
+                        ${locationHint}
                     </div>`;
                 }).join('') + `<div class="form-group" style="grid-column: span 2"><label>Observações</label><textarea name="obs" class="input-field">${item.obs || ''}</textarea></div>`;
 
                 document.getElementById('modal-engine').style.display = 'flex';
+                if(col === 'projetos') {
+                    const localInput = container.querySelector('[name="local"]');
+                    if(localInput) {
+                        localInput.addEventListener('blur', () => this.geocodeProjectLocation(localInput.value));
+                        localInput.addEventListener('keydown', ev => {
+                            if(ev.key === 'Enter') { ev.preventDefault(); this.geocodeProjectLocation(localInput.value); }
+                        });
+                    }
+                }
+            },
+
+            async geocodeProjectLocation(value) {
+                const query = String(value || '').trim();
+                const container = document.getElementById('modal-fields-container');
+                const latInput = container.querySelector('[name="lat"]');
+                const lngInput = container.querySelector('[name="lng"]');
+                const status = document.getElementById('project-geocode-status');
+                if(!query || !latInput || !lngInput) return;
+
+                // Não sobrescreve coordenadas já preenchidas manualmente ou de um projeto existente.
+                const hasCoordinates = (Number(latInput.value) !== 0 && latInput.value !== '') &&
+                                       (Number(lngInput.value) !== 0 && lngInput.value !== '');
+                if(hasCoordinates) {
+                    if(status) status.textContent = 'Coordenadas já preenchidas. Você pode mantê-las ou editá-las manualmente.';
+                    return;
+                }
+
+                if(status) status.textContent = 'Buscando coordenadas do município/local...';
+                try {
+                    const search = /brasil|brazil/i.test(query) ? query : `${query}, Brasil`;
+                    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&accept-language=pt-BR&q=${encodeURIComponent(search)}`;
+                    const response = await fetch(url, { headers: { 'Accept': 'application/json' } });
+                    if(!response.ok) throw new Error('Serviço de localização indisponível.');
+                    const results = await response.json();
+                    if(!results.length) {
+                        if(status) status.textContent = 'Local não encontrado. Tente informar Município / Estado (ex.: Tanhaçu / Bahia) ou preencha as coordenadas manualmente.';
+                        return;
+                    }
+                    // Confere se o usuário não alterou o campo durante a consulta.
+                    const currentQuery = String(container.querySelector('[name="local"]')?.value || '').trim();
+                    if(currentQuery !== query) return;
+                    latInput.value = Number(results[0].lat).toFixed(6);
+                    lngInput.value = Number(results[0].lon).toFixed(6);
+                    if(status) status.textContent = `Coordenadas encontradas: ${Number(results[0].lat).toFixed(6)}, ${Number(results[0].lon).toFixed(6)}. Você pode ajustá-las manualmente.`;
+                } catch(error) {
+                    if(status) status.textContent = 'Não foi possível buscar automaticamente. Verifique a conexão ou preencha latitude e longitude manualmente.';
+                    console.warn('Falha na geocodificação do projeto:', error);
+                }
             },
 
             save(e) {
