@@ -491,44 +491,84 @@
         const App = {
             view: 'dashboard',
             map: null,
+            stateLoaded: false,
+            stateVersion: null,
+            _saveTimer: null,
+            _saveInFlight: false,
 
             async init() {
-                // O estado oficial agora vem do Neon via API; sem fallback silencioso para localStorage.
+                // Nenhuma gravação é permitida até confirmar o estado e a versão do Neon.
                 try {
-                    const response = await fetch('/api/state', {credentials:'same-origin'});
-                    if (!response.ok) throw new Error('API indisponível ('+response.status+')');
+                    const response = await fetch('/api/state', {credentials:'same-origin', cache:'no-store'});
+                    if (!response.ok) throw new Error('API indisponível (' + response.status + ')');
                     const onlineState = await response.json();
-                    if (onlineState && Object.keys(onlineState).length) DB = {...DB, ...onlineState};
+                    const version = Number(response.headers.get('X-State-Version'));
+                    const required = ['projetos', 'financeiro', 'tarefas', 'crm', 'cnpj'];
+                    if (!onlineState || typeof onlineState !== 'object' ||
+                        !required.every(key => Array.isArray(onlineState[key])) ||
+                        !Number.isInteger(version) || version < 1) {
+                        throw new Error('Resposta do Neon incompleta ou sem versão válida.');
+                    }
+                    DB = Object.fromEntries(required.map(key => [key, onlineState[key]]));
+                    this.stateVersion = version;
+                    this.stateLoaded = true;
                     document.documentElement.dataset.backend = 'online';
+                    document.documentElement.dataset.sync = 'ok';
                 } catch (err) {
+                    this.stateLoaded = false;
+                    this.stateVersion = null;
+                    document.documentElement.dataset.backend = 'offline';
+                    document.documentElement.dataset.sync = 'blocked';
                     console.error('Falha ao carregar dados online:', err);
-                    CRUD.showToast('Não foi possível conectar ao banco online. Verifique o serviço no Render.', 'error');
+                    CRUD.showToast('Dados não carregados do Neon. Salvamento bloqueado para proteger o banco. Atualize a página ou verifique o Render.', 'error');
                 }
-                // Configurações Iniciais
                 document.getElementById('current-date').innerText = dayjs().format('DD [de] MMMM, YYYY');
                 this.updateFinancials();
                 this.renderDashboard();
-                this.nav('dashboard'); // Start View
-                
-                // Auto-save a cada 5s (Backup)
-                setInterval(() => this.saveDB(), 5000);
+                this.nav('dashboard');
             },
 
             saveDB() {
+                // Chamado apenas pelas ações explícitas de inclusão, edição, exclusão e importação.
+                if (!this.stateLoaded || !Number.isInteger(this.stateVersion)) {
+                    CRUD.showToast('Salvamento bloqueado: os dados do Neon ainda não foram confirmados.', 'error');
+                    return;
+                }
                 clearTimeout(this._saveTimer);
                 this._saveTimer = setTimeout(async () => {
+                    if (this._saveInFlight) {
+                        this.saveDB();
+                        return;
+                    }
+                    this._saveInFlight = true;
                     try {
                         const r = await fetch('/api/state', {
-                            method:'PUT', credentials:'same-origin',
-                            headers:{'Content-Type':'application/json'},
+                            method:'PUT',
+                            credentials:'same-origin',
+                            headers:{
+                                'Content-Type':'application/json',
+                                'If-Match':String(this.stateVersion)
+                            },
                             body:JSON.stringify(DB)
                         });
-                        if(!r.ok) throw new Error('HTTP '+r.status);
+                        if (r.status === 409) {
+                            this.stateLoaded = false;
+                            throw new Error('Outra sessão atualizou os dados. Recarregue a página antes de continuar.');
+                        }
+                        if (!r.ok) {
+                            const detail = await r.json().catch(() => ({}));
+                            throw new Error(detail.error || ('HTTP ' + r.status));
+                        }
+                        const result = await r.json();
+                        if (!Number.isInteger(result.version)) throw new Error('O servidor não confirmou a nova versão.');
+                        this.stateVersion = result.version;
                         document.documentElement.dataset.sync = 'ok';
                     } catch(e) {
                         document.documentElement.dataset.sync = 'error';
                         console.error('Erro ao salvar no Neon:', e);
-                        CRUD.showToast('Falha ao salvar no banco online. Seus dados ainda estão na tela; tente novamente.', 'error');
+                        CRUD.showToast(e.message || 'Falha ao salvar no banco online.', 'error');
+                    } finally {
+                        this._saveInFlight = false;
                     }
                 }, 450);
             },
